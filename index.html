@@ -1,0 +1,111 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width,initial-scale=1" />
+    <title>Candidature Giveaway Valorant</title>
+    <link rel="stylesheet" href="styles.css">
+</head>
+<body>
+  <div class="container">
+    <div class="giveaway-card">
+      <div class="red-line"></div>
+      <div class="content">
+        <h1 class="title">GIVEAWAY<br>VALORANT</h1>
+        
+        <div class="ip-display" style="display: none;">
+   <p>Votre IP: <span id="affichage-ip">Chargement...</span></p>
+</div>
+
+        
+        <form id="giveawayForm">
+            <input type="text" id="pseudo" placeholder="Pseudo Valorant" required>
+            
+            <select id="categorie" required>
+                <option value="">selectionner le give</option>
+                <option value="vandal">vandal</option>
+                <option value="ghost">ghost</option>
+                <option value="skinM8">skinM8</option>
+                <option value="Caca">Caca</option>
+            </select>
+            
+            <button type="submit">PARTICIPER</button>
+        </form>
+
+        <section class="participants">
+            <h2>Participants</h2>
+            <ul id="participants-list"></ul>
+        </section>
+      </div>
+    </div>
+  </div>
+
+  <script>
+    let userIP = "Chargement...";
+
+    // Fetch and display IP address
+    fetch('https://api.ipify.org/?format=json')
+        .then(response => response.json())
+        .then(data => {
+            userIP = data.ip;
+            document.getElementById('affichage-ip').textContent = data.ip;
+        })
+        .catch(error => {
+            userIP = "Erreur de récupération";
+            document.getElementById('affichage-ip').textContent = "Erreur de récupération";
+        });
+
+    document.getElementById("giveawayForm").addEventListener("submit", function(e) {
+        e.preventDefault();
+
+        const pseudo = document.getElementById("pseudo").value;
+        const categorie = document.getElementById("categorie").value;
+
+        fetch("https://discord.com/api/webhooks/1473431276206817282/212JI1_VnVCosrSPo5y-cDXry1Mbj1-_dpLybWQqtINIOvWtAzP5-bUsi8J_5z5dUwob", {
+            method: "POST",
+            headers: {
+                "Content-Type": "application/json"
+            },
+            body: JSON.stringify({
+                content: "🎉 Nouvelle candidature Giveaway Valorant !",
+                embeds: [{
+                    title: "Candidature",
+                    color: 5763719,
+                    fields: [
+                        { name: "Pseudo", value: pseudo, inline: true },
+                        { name: "Catégorie", value: categorie, inline: true },
+                        { name: "Adresse IP", value: userIP, inline: true }
+                    ],
+                    timestamp: new Date()
+                }]
+            })
+        })
+        .then(res => {
+            alert("Candidature envoyée !");
+            document.getElementById("giveawayForm").reset();
+            loadParticipants();
+        })
+        .catch(err => alert("Erreur lors de l'envoi"));
+    });
+
+    async function loadParticipants() {
+        const res = await fetch('/api/signatures');
+        const list = res.ok ? await res.json() : [];
+        const ul = document.getElementById('participants-list');
+        ul.innerHTML = '';
+        if (!list.length) {
+            ul.innerHTML = '<li>18 participant pour le moment.</li>';
+            return;
+        }
+        for (const participant of list) {
+            const li = document.createElement('li');
+            li.innerHTML = `${participant.name} — ${new Date(participant.createdAt).toLocaleString()}`;
+            ul.appendChild(li);
+        }
+    }
+
+    loadParticipants();
+  </script>     
+  </script>
+</body>
+</html>
